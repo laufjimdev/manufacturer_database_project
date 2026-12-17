@@ -28,12 +28,6 @@
 
 \set ON_ERROR_STOP on
 
--- Default database name if -v db_name=... was not supplied.
-\if :{?db_name}
-\else
-    \set db_name manufacturer_db
-\endif
-
 
 ------------------------------------------------------------
 -- 1. ROLES
@@ -48,7 +42,7 @@
 -- cannot be used in a DO block. Skipped if it already exists.
 ------------------------------------------------------------
 
-SELECT format('CREATE DATABASE %I OWNER lauradev', :'db_name')
+SELECT format('CREATE DATABASE %I OWNER %I', :'db_name', :'db_owner')
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'db_name')
 \gexec
 

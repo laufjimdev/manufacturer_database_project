@@ -6,7 +6,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from airflow import DAG
-from airflow.models.param import Param
+from airflow.sdk import Param
 from airflow.providers.standard.operators.bash import BashOperator
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
@@ -29,7 +29,7 @@ dag = DAG(
     catchup=False,
     params={
         "db_name": Param(
-            os.getenv("DB_NAME", "manufacturer_db"),
+            os.getenv("DB_NAME", "test_1"),
             type="string",
             description="Name of the database to create.",
         ),
@@ -38,7 +38,8 @@ dag = DAG(
 
 run_setup_sql = BashOperator(
     task_id='run_setup_database_sql',
-    bash_command='psql -v ON_ERROR_STOP=1 -v db_name="$TARGET_DB" -f "$SETUP_SQL"',
+    bash_command='psql -v ON_ERROR_STOP=1 -v db_name="$TARGET_DB" -v db_owner="$DB_OWNER" -f "$SETUP_SQL"',
+    dag=dag,
     env={
         "PGHOST": os.getenv("DB_HOST", "localhost"),
         "PGPORT": os.getenv("DB_PORT", "5432"),
@@ -46,7 +47,10 @@ run_setup_sql = BashOperator(
         "PGPASSWORD": os.getenv("DB_PASSWORD", ""),
         "PGDATABASE": "postgres",
         "TARGET_DB": "{{ params.db_name }}",
+        "DB_OWNER": os.getenv("DB_OWNER"),
         "SETUP_SQL": str(SETUP_SQL),
     },
     append_env=True,
 )
+
+run_setup_sql

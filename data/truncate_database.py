@@ -5,12 +5,12 @@ from database.db_connection import get_connection
 def truncate_database():
     """
     Truncates all tables and resets identity columns,
-    using the SQL script in database/reset_database.sql.
+    using the SQL script in database/truncate_database.sql.
     """
     
     CURRENT_DIR = Path(__file__).resolve().parent
 
-    SQL_PATH = CURRENT_DIR.parent / 'database' / 'reset_database.sql'
+    SQL_PATH = CURRENT_DIR.parent / 'database' / 'truncate_database.sql'
 
     with open(SQL_PATH) as f:
         sql = f.read()
